@@ -30,10 +30,11 @@ Standalone playbook reference.
 - `github_cli.yml`: adds GitHub's official APT repository and signing keyring, then installs GitHub CLI
 - `git_lfs.yml`: installs Git LFS and initializes its global Git filters for the invoking user
 - `elan.yml`: downloads and installs the pinned official ELAN Debian package, including its bundled Java runtime
+- `sjq.yml`: installs the pinned [sjq](https://github.com/simdjson/sjq) JSON processor in `~/.local/bin` using the upstream SHA-256 checksum
 
 ## Sudo prompt
 
 The following playbooks use `become: true` and should be used with `-K`.
 
 - Needs `-K`: `apt_packages_os_image.yml`, `apt_packages_base.yml`, `apt_packages_desktop.yml`, `apt_packages_network.yml`, `azcopy.yml`, `azure_cli.yml`, `claude.yml`, `codex.yml`, `docker.yml`, `fcitx5.yml`, `idle.yml`, `mount_disk.yml`, `nvidia_docker.yml`, `nvidia_driver.yml`, `snap_packages.yml`, `ssh_server.yml`, `xkb.yml`, `zsh.yml`, `github_cli.yml`, `git_lfs.yml`, `elan.yml`
-- Does not need `-K`: `bun.yml`, `nvm.yml`, `pixi.yml`, `rust.yml`, `uv.yml`
+- Does not need `-K`: `bun.yml`, `nvm.yml`, `pixi.yml`, `rust.yml`, `uv.yml`, `sjq.yml`

@@ -1,0 +1,49 @@
+- name: Install the sjq JSON processor
+  hosts: localhost
+  become: false
+  gather_facts: true
+
+  vars:
+    sjq_version: v0.4.0
+    sjq_asset: "sjq-linux-{{ ansible_facts['architecture'] }}"
+    sjq_release_url: "https://github.com/simdjson/sjq/releases/download/{{ sjq_version }}"
+    sjq_cache_dir: "{{ ansible_facts['user_dir'] }}/.cache/sjq"
+    sjq_bin_dir: "{{ ansible_facts['user_dir'] }}/.local/bin"
+
+  tasks:
+    - name: Require a supported Linux architecture
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['system'] == 'Linux'
+          - ansible_facts['architecture'] in ['x86_64', 'aarch64']
+        fail_msg: The sjq Linux release supports x86_64 and aarch64.
+
+    - name: Ensure the cache and binary directories exist
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+      loop:
+        - "{{ sjq_cache_dir }}"
+        - "{{ sjq_bin_dir }}"
+
+    - name: Download the verified sjq release archive
+      ansible.builtin.get_url:
+        url: "{{ sjq_release_url }}/{{ sjq_asset }}.tar.gz"
+        checksum: "sha256:{{ sjq_release_url }}/SHA256SUMS"
+        dest: "{{ sjq_cache_dir }}/{{ sjq_asset }}.tar.gz"
+        mode: "0644"
+
+    - name: Extract the sjq executable
+      ansible.builtin.unarchive:
+        src: "{{ sjq_cache_dir }}/{{ sjq_asset }}.tar.gz"
+        dest: "{{ sjq_cache_dir }}"
+        remote_src: true
+        include:
+          - "{{ sjq_asset }}/sjq"
+
+    - name: Install sjq for the invoking user
+      ansible.builtin.copy:
+        src: "{{ sjq_cache_dir }}/{{ sjq_asset }}/sjq"
+        dest: "{{ sjq_bin_dir }}/sjq"
+        remote_src: true
+        mode: "0755"
